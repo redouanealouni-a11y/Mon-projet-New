@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test des Modales</title>
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border: 2px solid #000;
+            z-index: 1000;
+        }
+        .modal.show { display: block; }
+        button { margin: 10px; padding: 10px 20px; }
+        #status { margin: 20px; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Test des Fonctions de Modales</h1>
+    
+    <div id="status">
+        <h2>Statut des exports:</h2>
+        <div id="export-status"></div>
+    </div>
+    
+    <div>
+        <h2>Boutons de test:</h2>
+        <button onclick="testFunction('openTransactionModal')">Test openTransactionModal()</button>
+        <button onclick="testFunction('openTransferModal')">Test openTransferModal()</button>
+        <button onclick="testFunction('openTiersModal')">Test openTiersModal('client')</button>
+        <button onclick="testFunction('openAccountModal')">Test openAccountModal('banque')</button>
+        <button onclick="testFunction('openCaisseOperationModal')">Test openCaisseOperationModal()</button>
+        <button onclick="testFunction('openCaisseTransferModal')">Test openCaisseTransferModal()</button>
+    </div>
+    
+    <!-- Modales fictives -->
+    <div id="transactionModal" class="modal">Modal Transaction</div>
+    <div id="transferModal" class="modal">Modal Transfer</div>
+    <div id="tiersModal" class="modal">Modal Tiers</div>
+    <div id="accountModal" class="modal">Modal Account</div>
+    <div id="caisseOperationModal" class="modal">Modal Caisse Operation</div>
+    
+    <script>
+        function testFunction(funcName) {
+            console.log('Test de:', funcName);
+            try {
+                if (typeof window[funcName] === 'function') {
+                    console.log('✅ Fonction disponible:', funcName);
+                    alert(`✅ ${funcName} existe et est accessible`);
+                    // Essayer de l'appeler
+                    if (funcName.includes('Tiers')) {
+                        window[funcName]('client');
+                    } else if (funcName.includes('Account')) {
+                        window[funcName]('banque');
+                    } else {
+                        window[funcName]();
+                    }
+                } else {
+                    console.error('❌ Fonction non disponible:', funcName);
+                    alert(`❌ ${funcName} n'existe pas ou n'est pas accessible`);
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert(`⚠️  Erreur lors de l'appel de ${funcName}: ${error.message}`);
+            }
+        }
+        
+        // Vérifier les exports au chargement
+        window.addEventListener('DOMContentLoaded', function() {
+            const functions = [
+                'openTransactionModal',
+                'openTransferModal',
+                'openTiersModal',
+                'openAccountModal',
+                'openCaisseOperationModal',
+                'openCaisseTransferModal',
+                'closeAllModals'
+            ];
+            
+            const statusDiv = document.getElementById('export-status');
+            let html = '<ul>';
+            
+            functions.forEach(func => {
+                const exists = typeof window[func] === 'function';
+                const status = exists ? '✅' : '❌';
+                const color = exists ? 'green' : 'red';
+                html += `<li style="color: ${color}">${status} ${func}</li>`;
+            });
+            
+            html += '</ul>';
+            statusDiv.innerHTML = html;
+        });
+    </script>
+    
+    <!-- Charger le fichier JavaScript principal -->
+    <script src="js/main.js"></script>
+</body>
+</html>
